@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Çiz Bakalım</title>
-<meta name="claude:search" content="Türkçe çizim ve tahmin oyunu. İki mod var: oyuncu verilen kelimeyi çizer, yapay zekâ canlı tahmin eder; ya da yapay zekâ çizer, oyuncu yazarak tahmin eder. 300 sınıflık model tarayıcının içinde çalışır, sonuçları ana sayfada yazar. Açık yeşil, defter kâğıdı görünümlü. Quick, Draw! tarzı doodle oyunu.">
+<meta name="claude:search" content="Türkçe çizim ve tahmin oyunu. Üç mod var: oyuncu verilen kelimeyi çizer, yapay zekâ canlı tahmin eder; ya da yapay zekâ çizer, oyuncu yazarak tahmin eder; ya da iki kişi aynı kelimeyi sırayla çizip yarışır. 300 sınıflık model tarayıcının içinde çalışır, sonuçları ana sayfada yazar. Açık yeşil, sade iOS görünümlü. Quick, Draw! tarzı doodle oyunu.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Grandstander:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light;--zemin:#d8f3bf;--acik:#effbe2;--yaprak:#9bdb74;--koyu:#1b4326;--ink:#16331d;--soluk:#456449;--vurgu:#ff6b3d;--kagit:#fffef8}
 *{box-sizing:border-box;min-width:0}
@@ -40,6 +40,7 @@ nav button.logo{background:none;color:var(--ink);padding:0;font:800 24px Grandst
 <div class="modlar">
 <button class="mod" id="m1"><b>Sen çiz</b><span>Kelimeyi çiz, model süre bitmeden tahmin etsin</span></button>
 <button class="mod iki" id="m2"><b>Model çizsin</b><span>Çizimi izle, ne olduğunu yaz</span></button>
+<button class="mod hafif" id="m3"><b>İki kişi yarışsın</b><span>Aynı kelimeyi sırayla çizin, modele önce bildiren kazansın</span></button>
 </div></div>
 <div class="sahne kagit"><canvas id="vitrin" aria-label="Kendi kendine çizilen örnek karalama"></canvas><div class="balon el" id="vbalon">Hmm…</div></div>
 </div></section>
@@ -84,6 +85,7 @@ label.sabir{font-weight:600;font-size:15px;display:grid;gap:4px}select{font:600 
 .perde h2{font-size:clamp(28px,5vw,40px)}.perde p{margin:10px 0 18px;font-size:17px}
 .sonuc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}.sonuc figure{margin:0;background:var(--kagit);border-radius:14px;padding:8px;border:3px solid #fff}.sonuc .ok{border-color:#3fa34d}.sonuc canvas{aspect-ratio:4/3}.sonuc figcaption{font-size:14px;font-weight:600}
 @media(max-width:680px){.tahta{grid-template-columns:1fr}.konus{min-height:0}}
+.cift{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:680px){.cift{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div class="ic"><div class="ust-s"><div><p id="tur"></p><h1 id="istek"></h1></div><div class="el" id="sure" aria-label="Kalan saniye"></div></div>
 <div class="cubuk"><i id="cubuk"></i></div>
@@ -96,6 +98,23 @@ label.sabir{font-weight:600;font-size:15px;display:grid;gap:4px}select{font:600 
 </main>
 <div class="perde" id="perde" hidden><div role="dialog" aria-modal="true" aria-labelledby="pb"><h2 id="pb"></h2><p id="pm"></p><div class="sonuc" id="pr"></div><div class="dugme" id="pd"></div></div></div>
 
+<style>
+:root{--zemin:#f1f8ec;--acik:#fff;--yaprak:#dff3d6;--koyu:#1f7a35;--ink:#12210f;--soluk:#55654f;--vurgu:#34c759;--kagit:#fff}
+body,button,.dgm,select,#cevap{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+h1,h2,h3,.el,.mod b,nav button.logo{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.022em}
+nav{position:sticky;top:0;z-index:4;background:#f1f8ecb8;backdrop-filter:blur(20px) saturate(1.8)}
+nav button.logo:hover{background:none}
+#durum{border-radius:99px;background:#ffffffb3;border:1px solid #fff;box-shadow:0 2px 12px #12210f14}
+button{border-radius:99px}button:hover{background:#1a692d}button.hafif{background:#fff;color:#1b6b2e}button.hafif:hover{background:var(--yaprak)}
+.kagit{border-radius:28px;box-shadow:0 1px 2px #12210f0d,0 10px 30px #12210f12}
+.sahne,.balon{transform:none}.balon,.konus{border-radius:22px 22px 22px 6px;font-weight:600}.konus{font-size:19px}
+.mod{border-radius:24px;padding:16px 22px}.mod.iki,.mod.iki:hover{background:var(--yaprak);color:#1b6b2e}.mod.hafif{color:var(--ink)}
+footer{background:var(--zemin);color:var(--soluk)}
+.cubuk{height:6px;background:#12210f14}.olas div{border-radius:14px}.olas i{background:var(--yaprak)}
+#cevap{border:0;background:#fff;border-radius:99px;padding-inline:20px;box-shadow:inset 0 0 0 1px #12210f1f}select{border:0;border-radius:14px;box-shadow:inset 0 0 0 1px #12210f1f}
+:focus-visible{outline-color:#34c759}
+.perde{background:#12210f40;backdrop-filter:blur(14px)}.perde>div{border-radius:32px;background:#f7fbf4;box-shadow:0 20px 60px #12210f33}.sonuc figure{border-radius:20px}
+</style>
 <script>
 const ADLAR = {"aircraft carrier": "uçak gemisi", "airplane": "uçak", "alarm clock": "çalar saat/alarm", "ambulance": "ambulans", "angel": "melek", "ant": "karınca", "anvil": "örs", "apple": "elma", "arm": "kol", "asparagus": "kuşkonmaz", "axe": "balta", "backpack": "sırt çantası", "banana": "muz", "bandage": "yara bandı/bandaj", "barn": "ahır", "baseball": "beyzbol topu/beyzbol", "baseball bat": "beyzbol sopası", "basket": "sepet", "basketball": "basketbol topu/basketbol", "bat": "yarasa", "bathtub": "küvet", "beach": "plaj/sahil/kumsal", "bear": "ayı", "bed": "yatak", "bee": "arı", "belt": "kemer", "bench": "bank", "bicycle": "bisiklet", "binoculars": "dürbün", "bird": "kuş", "birthday cake": "doğum günü pastası", "blackberry": "böğürtlen", "blueberry": "yaban mersini", "book": "kitap", "boomerang": "bumerang", "bottlecap": "şişe kapağı/kapak", "bowtie": "papyon", "bracelet": "bileklik/bilezik", "brain": "beyin", "bread": "ekmek", "bridge": "köprü", "broccoli": "brokoli", "broom": "süpürge", "bucket": "kova", "bulldozer": "buldozer", "bus": "otobüs", "butterfly": "kelebek", "cactus": "kaktüs", "cake": "pasta/kek", "calculator": "hesap makinesi", "calendar": "takvim", "camel": "deve", "camera": "kamera/fotoğraf makinesi", "campfire": "kamp ateşi/ateş", "candle": "mum", "cannon": "top arabası/top", "canoe": "kano", "car": "araba/otomobil", "carrot": "havuç", "castle": "kale/şato", "cat": "kedi", "ceiling fan": "tavan vantilatörü", "cello": "çello/viyolonsel", "cell phone": "cep telefonu", "chair": "sandalye", "chandelier": "avize", "church": "kilise", "clarinet": "klarnet", "clock": "saat", "cloud": "bulut", "compass": "pusula", "computer": "bilgisayar", "cookie": "kurabiye", "couch": "kanepe/koltuk", "cow": "inek", "crab": "yengeç", "crayon": "pastel boya/boya kalemi", "crocodile": "timsah", "crown": "taç", "cruise ship": "yolcu gemisi/gemi", "diamond": "elmas/pırlanta", "dog": "köpek", "dolphin": "yunus", "donut": "donut/çörek", "door": "kapı", "dragon": "ejderha", "dresser": "şifonyer", "drill": "matkap", "drums": "davul/bateri", "duck": "ördek", "dumbbell": "dambıl/halter", "ear": "kulak", "elephant": "fil", "envelope": "zarf", "eye": "göz", "eyeglasses": "gözlük", "face": "yüz", "fan": "vantilatör/pervane", "feather": "tüy", "fence": "çit", "finger": "parmak", "fire hydrant": "yangın musluğu", "fireplace": "şömine", "firetruck": "itfaiye aracı/itfaiye", "fish": "balık", "flamingo": "flamingo", "flashlight": "el feneri", "flip flops": "parmak arası terlik/terlik", "floor lamp": "lambader", "flower": "çiçek", "flying saucer": "uçan daire/ufo", "foot": "ayak", "fork": "çatal", "frog": "kurbağa", "frying pan": "tava", "garden hose": "bahçe hortumu/hortum", "giraffe": "zürafa", "golf club": "golf sopası", "grapes": "üzüm", "grass": "çimen/çim", "guitar": "gitar", "hamburger": "hamburger", "hammer": "çekiç", "hand": "el", "harp": "arp", "hat": "şapka", "headphones": "kulaklık", "hedgehog": "kirpi", "helicopter": "helikopter", "helmet": "kask/miğfer", "hockey stick": "hokey sopası", "horse": "at", "hospital": "hastane", "hot air balloon": "sıcak hava balonu/balon", "hot dog": "sosisli/sosisli sandviç", "hourglass": "kum saati", "house": "ev", "house plant": "saksı bitkisi/saksı çiçeği", "ice cream": "dondurma", "jacket": "ceket", "jail": "hapishane/hapis", "kangaroo": "kanguru", "key": "anahtar", "keyboard": "klavye", "knife": "bıçak", "ladder": "merdiven", "lantern": "fener", "laptop": "dizüstü bilgisayar/laptop", "leaf": "yaprak", "light bulb": "ampul", "lighthouse": "deniz feneri", "lightning": "şimşek/yıldırım", "lion": "aslan", "lipstick": "ruj", "lobster": "ıstakoz", "lollipop": "lolipop", "mailbox": "posta kutusu", "map": "harita", "megaphone": "megafon", "mermaid": "deniz kızı", "microphone": "mikrofon", "microwave": "mikrodalga", "monkey": "maymun", "moon": "ay", "mosquito": "sivrisinek", "motorbike": "motosiklet/motor", "mountain": "dağ", "mouse": "fare", "moustache": "bıyık", "mouth": "ağız", "mug": "kupa/fincan/bardak", "mushroom": "mantar", "nail": "çivi/tırnak", "necklace": "kolye", "nose": "burun", "octopus": "ahtapot", "onion": "soğan", "oven": "fırın", "owl": "baykuş", "paintbrush": "boya fırçası/fırça", "palm tree": "palmiye", "panda": "panda", "pants": "pantolon", "paper clip": "ataş", "parachute": "paraşüt", "parrot": "papağan", "passport": "pasaport", "peanut": "yer fıstığı/fıstık", "pear": "armut", "pencil": "kurşun kalem/kalem", "penguin": "penguen", "piano": "piyano", "pig": "domuz", "pillow": "yastık", "pineapple": "ananas", "pizza": "pizza", "pliers": "pense", "police car": "polis arabası", "popsicle": "çubuk dondurma/buzlu dondurma", "postcard": "kartpostal", "potato": "patates", "purse": "el çantası/çanta", "rabbit": "tavşan", "raccoon": "rakun", "radio": "radyo", "rainbow": "gökkuşağı", "rake": "tırmık", "remote control": "kumanda/uzaktan kumanda", "rhinoceros": "gergedan", "river": "nehir/ırmak", "roller coaster": "hız treni", "rollerskates": "paten", "sailboat": "yelkenli", "sandwich": "sandviç", "saw": "testere", "saxophone": "saksafon", "school bus": "okul otobüsü/okul servisi", "scissors": "makas", "scorpion": "akrep", "screwdriver": "tornavida", "sea turtle": "deniz kaplumbağası/kaplumbağa", "see saw": "tahterevalli", "shark": "köpek balığı", "sheep": "koyun", "shoe": "ayakkabı", "shorts": "şort", "shovel": "kürek", "skateboard": "kaykay", "skull": "kafatası/kuru kafa", "skyscraper": "gökdelen", "smiley face": "gülen yüz", "snail": "salyangoz", "snake": "yılan", "snorkel": "şnorkel", "snowflake": "kar tanesi", "snowman": "kardan adam", "soccer ball": "futbol topu", "sock": "çorap", "speedboat": "sürat teknesi/sürat motoru", "spider": "örümcek", "spoon": "kaşık", "spreadsheet": "hesap tablosu/tablo", "squirrel": "sincap", "stairs": "basamak/basamaklar", "star": "yıldız", "steak": "biftek/et", "stethoscope": "stetoskop", "stop sign": "dur tabelası/dur levhası", "stove": "ocak", "strawberry": "çilek", "streetlight": "sokak lambası", "submarine": "denizaltı", "suitcase": "bavul/valiz", "sun": "güneş", "swan": "kuğu", "sweater": "kazak", "swing set": "salıncak", "sword": "kılıç", "syringe": "şırınga/iğne", "table": "masa", "teapot": "çaydanlık/demlik", "teddy-bear": "oyuncak ayı", "telephone": "telefon", "television": "televizyon", "tennis racquet": "tenis raketi/raket", "tent": "çadır", "The Eiffel Tower": "Eyfel Kulesi/Eyfel", "The Great Wall of China": "Çin Seddi", "The Mona Lisa": "Mona Lisa", "tiger": "kaplan", "toaster": "ekmek kızartma makinesi/tost makinesi", "toilet": "tuvalet/klozet", "tooth": "diş", "toothbrush": "diş fırçası", "toothpaste": "diş macunu", "tornado": "hortum fırtınası/kasırga", "tractor": "traktör", "traffic light": "trafik lambası/trafik ışığı", "train": "tren", "tree": "ağaç", "trombone": "trombon", "truck": "kamyon", "trumpet": "trompet", "t-shirt": "tişört", "umbrella": "şemsiye", "underwear": "iç çamaşırı/külot", "van": "minibüs/panelvan", "vase": "vazo", "violin": "keman", "washing machine": "çamaşır makinesi", "watermelon": "karpuz", "waterslide": "su kaydırağı/kaydırak", "whale": "balina", "wheel": "tekerlek", "windmill": "yel değirmeni", "wine bottle": "şarap şişesi/şişe", "wine glass": "şarap kadehi/kadeh", "wristwatch": "kol saati", "yoga": "yoga", "zebra": "zebra"};
 const isciKodu = () => {
@@ -230,25 +249,27 @@ const SABIR = { sabirli: [.7, 5, 5000], normal: [.5, 4, 3000], aceleci: [.3, 2, 
 let O = null;
 try { $('sabir').value = localStorage.getItem('sabir') || 'normal'; } catch {} if (!$('sabir').value) $('sabir').value = 'normal';
 $('sabir').onchange = () => { try { localStorage.setItem('sabir', $('sabir').value); } catch {} };
-const perde = (b, m, d, r = []) => { $('pb').textContent = b; $('pm').textContent = m; $('pr').replaceChildren(...r); $('pd').replaceChildren(...d.map(([y, f, h]) => { const e = document.createElement('button'); e.textContent = y; if (h) e.className = 'hafif'; e.onclick = () => { $('perde').hidden = true; f(); }; return e; })); $('perde').hidden = false; $('pd').firstChild.focus(); };
+const perde = (b, m, d, r = []) => { $('pb').textContent = b; $('pm').textContent = m; $('pr').classList.remove('cift'); $('pr').replaceChildren(...r); $('pd').replaceChildren(...d.map(([y, f, h]) => { const e = document.createElement('button'); e.textContent = y; if (h) e.className = 'hafif'; e.onclick = () => { $('perde').hidden = true; f(); }; return e; })); $('perde').hidden = false; $('pd').firstChild.focus(); };
 const anasayfa = () => { if (O) { cancelAnimationFrame(O.kare); O = null; } $('perde').hidden = true; $('oyun').hidden = true; $('ana').hidden = false; scrollTo(0, 0); };
 const yukleyeGit = () => { anasayfa(); (M.hazir && M.cizimler ? $('nasil') : $('yukle')).scrollIntoView({ behavior: hareketsiz ? 'auto' : 'smooth' }); };
 
-function basla(mod) {
+const oyuncu = t => (t % 2) ^ ((t >> 1) % 2) ? 2 : 1;
+function basla(mod, ikili = false) {
   const kay = mod === 1 ? M.siniflar || Object.keys(ADLAR) : Object.keys(M.cizimler || ORNEK);
-  O = { mod, tur: 0, kelimeler: karistir(kay).slice(0, TUR), sonuc: [] };
+  O = { mod, ikili, tur: 0, kelimeler: ikili ? karistir(kay).slice(0, 5).flatMap(k => [k, k]) : karistir(kay).slice(0, TUR), sonuc: [] };
   $('ana').hidden = true; $('oyun').hidden = false; scrollTo(0, 0);
   const iki = mod === 2; for (const i of ['geri', 'temiz', 'sabirk', 'olas']) $(i).hidden = iki; for (const i of ['form', 'yanlis', 'baska']) $(i).hidden = !iki;
-  $('tuval').classList.toggle('izle', iki); turAc();
+  if (ikili) $('sabirk').hidden = true; $('tuval').classList.toggle('izle', iki); turAc();
 }
 function turAc() {
   const k = O.kelimeler[O.tur];
+  if (O.ikili) return perde(tr(k), `${(O.tur >> 1) + 1}. tur, sıra ${oyuncu(O.tur)}. oyuncuda. Bunu ${SURE[1]} saniyede çiz.`, [['Çizmeye başla', turBasla], ['Çık', anasayfa, 1]]);
   if (O.mod === 1) perde(tr(k), `${O.tur + 1}. tur. Bunu ${SURE[1]} saniyede çiz.${M.hazir ? '' : ' Model henüz yüklü değil; çizebilirsin ama tahmin gelmez.'}`, [['Çizmeye başla', turBasla], ['Çık', anasayfa, 1]]);
   else turBasla();
 }
 function turBasla() {
   Object.assign(O, { k: O.kelimeler[O.tur], t0: performance.now(), v: [], bitti: false, ust: null, seri: 0, soylenen: null, son: 0, mesgul: false, ipucu: 0, kalem: false });
-  $('tur').textContent = `Tur ${O.tur + 1} / ${O.kelimeler.length}`; $('olas').replaceChildren(); $('yanlis').replaceChildren(); $('cevap').value = ''; $('gec').disabled = false;
+  $('tur').textContent = O.ikili ? `Tur ${(O.tur >> 1) + 1} / ${O.kelimeler.length / 2}, ${oyuncu(O.tur)}. oyuncu` : `Tur ${O.tur + 1} / ${O.kelimeler.length}`; $('olas').replaceChildren(); $('yanlis').replaceChildren(); $('cevap').value = ''; $('gec').disabled = false;
   if (O.mod === 1) { $('istek').textContent = 'Çiz: ' + tr(O.k); $('konus').textContent = M.hazir ? 'Seni izliyorum…' : 'Model yüklü değil. Şimdilik sadece çizebilirsin.'; $('not').textContent = ''; }
   else { $('istek').textContent = 'Bu ne olabilir?'; $('konus').textContent = 'Çiziyorum, sen bil!'; $('not').textContent = M.cizimler ? '' : 'Elle hazırlanmış örnek, modelin çizimi değil'; O.secenek = karistir((M.cizimler || { [O.k]: [ORNEK[O.k]] })[O.k]); O.si = 0; $('baska').disabled = O.secenek.length < 2; cizdir(); $('cevap').focus({ preventScroll: true }); }
   dongu(); 
@@ -268,16 +289,33 @@ async function bak(g) {
   if (O !== o || o.tur !== t || o.bitti || !o.v.length) return;
   o.ilk3 = r.slice(0, 3);
   $('olas').replaceChildren(...o.ilk3.map(([s, p]) => { const d = document.createElement('div'), i = document.createElement('i'), a = document.createElement('span'), b = document.createElement('span'); i.style.width = p * 100 + '%'; a.textContent = tr(s); b.textContent = '%' + Math.round(p * 100); d.append(i, a, b); return d; }));
-  const [s, p] = r[0], [esik, seri, bekle] = SABIR[$('sabir').value]; o.seri = p >= esik ? (o.ust === s ? o.seri + 1 : 1) : 0; o.ust = s;
+  const [s, p] = r[0], [esik, seri, bekle] = O.ikili ? [.5, 4, 0] : SABIR[$('sabir').value]; o.seri = p >= esik ? (o.ust === s ? o.seri + 1 : 1) : 0; o.ust = s;
   if (o.seri < seri || g < bekle) { if (!o.soylenen) $('konus').textContent = 'Hmm, biraz daha çiz…'; return; }
   if (s === o.k) return bitir(true); if (o.soylenen !== s) { o.soylenen = s; $('konus').textContent = `Bu ${tr(s)} mı acaba?`.replace(/ mı /, () => { const u = [...tr(s).toLocaleLowerCase('tr')].filter(h => 'aıoueiöü'.includes(h)).pop(); return ` ${{ a: 'mı', ı: 'mı', o: 'mu', u: 'mu', e: 'mi', i: 'mi', ö: 'mü', ü: 'mü' }[u] || 'mi'} `; }); }
 }
 function bitir(ok) {
   if (O.bitti) return; O.bitti = true; cancelAnimationFrame(O.kare); $('gec').disabled = true; const sn = (performance.now() - O.t0) / 1000;
   O.sonuc.push({ k: O.k, ok, v: O.v, sn }); if (O.mod === 2) boyala($('tuval'), O.v, Infinity, true, 5);
+  if (O.ikili) return ikiliBitir(ok, sn);
   const son = O.tur + 1 >= O.kelimeler.length, il = son ? ['Sonuçlar', ozet] : ['Sonraki tur', () => { O.tur++; turAc(); }], ad = tr(O.k);
   const gordu = O.mod === 1 && O.ilk3 ? ` Son gördükleri: ${O.ilk3.map(x => tr(x[0])).join(', ')}.` : ''; O.ilk3 = null;
   perde(ok ? 'Bildi!'.replace('Bildi!', O.mod === 1 ? 'Model bildi!' : 'Doğru bildin!') : O.mod === 1 ? (M.hazir ? 'Model bilemedi' : 'Süre doldu') : 'Cevap: ' + ad, ok ? `${ad}, ${sn.toFixed(1).replace('.', ',')} saniyede.` : O.mod === 1 ? `Kelime: ${ad}.${gordu}` : 'Bu sefer olmadı.', [il, ['Çık', anasayfa, 1]]);
+}
+const sure = s => s.ok ? s.sn.toFixed(1).replace('.', ',') + ' sn' : 'bilinemedi';
+const alan = (a, b) => { const x = a.ok ? +a.sn.toFixed(1) : 99, y = b.ok ? +b.sn.toFixed(1) : 99; return x === y ? 0 : x < y ? 1 : 2; };
+const ikiliSira = S => S.map((_, i) => S[(i >> 1) % 2 ? i ^ 1 : i]);
+function ikiliBitir(ok, sn) {
+  boyala($('tuval'), []); $('olas').replaceChildren(); O.ilk3 = null;
+  const ileri = () => { O.tur++; turAc(); };
+  if (O.tur % 2 === 0) return perde(ok ? 'Model bildi!' : 'Model bilemedi', `${oyuncu(O.tur)}. oyuncu: ${sure({ ok, sn })}. Şimdi aynı kelime ${oyuncu(O.tur + 1)}. oyuncuda.`, [[`Sıra ${oyuncu(O.tur + 1)}. oyuncuda`, ileri], ['Çık', anasayfa, 1]]);
+  const [a, b] = ikiliSira(O.sonuc).slice(-2), k = alan(a, b), son = O.tur + 1 >= O.kelimeler.length;
+  perde(k ? `Turu ${k}. oyuncu aldı` : 'Bu tur berabere', `${tr(O.k)}. 1. oyuncu: ${sure(a)}, 2. oyuncu: ${sure(b)}.`, [son ? ['Sonuçlar', ikiliOzet] : ['Sonraki tur', ileri], ['Çık', anasayfa, 1]]);
+}
+function ikiliOzet() {
+  const S = ikiliSira(O.sonuc), p = [0, 0, 0], kart = S.map((s, i) => { const f = document.createElement('figure'), c = document.createElement('canvas'), y = document.createElement('figcaption'); y.textContent = `${i % 2 + 1}. oyuncu, ${tr(s.k)}: ${sure(s)}`; f.append(c, y); return f; });
+  for (let i = 0; i < S.length; i += 2) { const k = alan(S[i], S[i + 1]); p[k]++; if (k) kart[i + k - 1].className = 'ok'; }
+  perde(p[1] === p[2] ? 'Berabere!' : `${p[1] > p[2] ? 1 : 2}. oyuncu kazandı!`, `Skor: 1. oyuncu ${p[1]}, 2. oyuncu ${p[2]}${p[0] ? `, berabere ${p[0]}` : ''}. Yeşil çerçeveliler turu alan çizimler.`, [['Yeniden oyna', () => basla(1, true)], ['Ana sayfa', anasayfa, 1]], kart);
+  $('pr').classList.add('cift'); kart.forEach((f, i) => boyala(f.firstChild, S[i].v, Infinity, true, 2.5));
 }
 function ozet() {
   const n = O.sonuc.filter(s => s.ok).length, mod = O.mod, kart = O.sonuc.map(s => { const f = document.createElement('figure'), c = document.createElement('canvas'), y = document.createElement('figcaption'); if (s.ok) f.className = 'ok'; y.textContent = `${tr(s.k)}: ${s.ok ? s.sn.toFixed(1).replace('.', ',') + ' sn' : 'bilinemedi'}`; f.append(c, y); return f; });
@@ -303,6 +341,7 @@ $('form').onsubmit = e => { e.preventDefault(); if (!O || O.bitti) return; const
 $('m1').onclick = async () => (await HAZIR, M.hazir) ? basla(1) : perde('Model henüz yok', 'Eğitim bitince üç dosyayı yükle. O zamana kadar oyunu tahminsiz deneyebilirsin.', [['Modelsiz dene', () => basla(1)], ['Modeli yükle', yukleyeGit, 1]]);
 $('m2').onclick = async () => (await HAZIR, M.cizimler) ? basla(2) : perde('Örnek çizimlerle oyna', 'Çizen model daha yüklenmedi. Şimdilik elle hazırlanmış 6 örnek çizimle modu deneyebilirsin.', [['Dene', () => basla(2)], ['Modeli yükle', yukleyeGit, 1]]);
 
+$('m3').onclick = async () => (await HAZIR, M.hazir) ? basla(1, true) : perde('Model henüz yok', 'Yarışta hakem model olduğu için bu mod modelsiz oynanamaz.', [['Modeli yükle', yukleyeGit], ['Kapat', () => {}, 1]]);
 const VS = Object.keys(ORNEK); let vb = performance.now();
 const vitrin = t => { if (!$('ana').hidden) { const g = t - vb, i = Math.floor(g / 5600) % VS.length, f = hareketsiz ? 1 : (g % 5600) / 3600, v = ORNEK[VS[hareketsiz ? 0 : i]]; boyala($('vitrin'), v, f >= 1 ? Infinity : f * parca(v), true, 5); const y = f >= .72 ? `Buldum: ${tr(VS[hareketsiz ? 0 : i])}!` : f > .35 ? 'Hmm, dur bir…' : 'Çiz bakalım…'; if ($('vbalon').textContent !== y) $('vbalon').textContent = y; } requestAnimationFrame(vitrin); };
 requestAnimationFrame(t => { vb = t; vitrin(t); });

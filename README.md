@@ -8,6 +8,7 @@ Quick, Draw! veri setiyle eğitilmiş iki modelle oynanan Türkçe çizim oyunu.
 
 - **Sen çiz:** Verilen kelimeyi 20 saniyede çizersin, model çizerken canlı tahmin eder. Yeterince emin olmadan ve aynı tahminde art arda karar kılmadan söylemez.
 - **Model çizsin:** Model çizer, sen ne olduğunu yazarsın. Türkçe ve İngilizce cevap kabul edilir.
+- **İki kişi yarışsın:** İki oyuncu aynı kelimeyi sırayla çizer, modele daha kısa sürede bildiren turu alır. 5 tur sürer.
 
 ## Modeller
 
@@ -32,6 +33,10 @@ Eğitimde kullanılmayan 150.000 çizimde (sınıf başına 500):
 
 ![Eğitim grafiği](gorseller/egitim_grafigi.png)
 
+Model bitmemiş çizimde ne kadar doğru biliyor:
+
+![Yarım çizimde doğruluk](gorseller/yarim_cizim_dogrulugu.png)
+
 Çizen modelin ürettiği örnekler:
 
 ![Modelin çizimleri](gorseller/model_cizimleri.png)
@@ -54,7 +59,7 @@ Modelleri yeniden eğitmek için `egitim/quickdraw_300_kaggle.ipynb` dosyasını
 
 - `index.html`: site ve oyun
 - `model/`: sitenin kullandığı model, sınıf listesi ve çizimler
-- `egitim/`: eğitim defteri ve ONNX modeli
+- `egitim/`: eğitim defteri, ölçüm defteri ve ONNX modeli
 - `gorseller/`: grafikler ve ekran görüntüleri
 
 ## Hazırlayanlar
