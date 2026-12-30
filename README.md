@@ -43,6 +43,28 @@ Model bitmemiş çizimde ne kadar doğru biliyor:
 
 Her sınıf için 40 çizim üretildi, tahmin modelinin en çok benzettiği 10 tanesi seçildi. Oyunda bunların en fazla 4'ü kullanılıyor. Anlaşılması zor 31 sınıf "Model çizsin" modundan çıkarıldı.
 
+## Model karşılaştırması
+
+Oyundaki model, hiçbir modelin görmediği ayrı 150.000 test çiziminde (sınıf başına 500) başka modellerle karşılaştırıldı. Tabloda ilk tahmin doğruluğu (%) var.
+
+| Model | Parametre (milyon) | %25 çizim | %50 çizim | %75 çizim | %100 çizim |
+|---|---|---|---|---|---|
+| Basit CNN | 0,71 | 4,2 | 30,1 | 59,7 | 75,1 |
+| Tam çizimle CNN | 2,83 | 2,3 | 20,4 | 58,6 | 82,2 |
+| Oyundaki model | 2,83 | 5,7 | 37,5 | 66,8 | 81,3 |
+| Kalem LSTM | 2,42 | 8,0 | 44,7 | 71,9 | 85,5 |
+| Birleşim (oyundaki model + Kalem LSTM) | 5,25 | 7,2 | 43,9 | 72,5 | 86,0 |
+
+- **Yarım çizimle eğitmek**, çizimin yarısı görüldüğünde doğruluğu 17,1 puan artırdı, tam çizimde 0,9 puan azalttı.
+- **Kalem LSTM** resme değil kalem hareketlerine bakar ve oyundaki modeli dört aşamada da geçti. Henüz oyunda kullanılmıyor.
+- Her model bir kez eğitildi, bu yüzden 1 puan civarındaki farklar kesin sayılmamalı.
+
+![Model karşılaştırması](gorseller/karsilastirma.png)
+
+Modelin emin olup yanıldığı çizimlerde, cevabı en çok destekleyen bölgeler (Grad-CAM):
+
+![Isı haritası](gorseller/isi_haritasi_yanlis.png)
+
 ## Çalıştırma
 
 Sunucu ya da kurulum gerekmez, tahmin tarayıcının içinde çalışır. Yerelde denemek için:
@@ -53,13 +75,13 @@ python -m http.server 8000
 
 Sonra `http://localhost:8000` adresini aç. `index.html` dosyasına çift tıklamak yetmez, tarayıcı model dosyalarını yüklemez.
 
-Modelleri yeniden eğitmek için `egitim/quickdraw_300_kaggle.ipynb` dosyasını Kaggle'da GPU T4 x2 ve internet açıkken çalıştır.
+Modelleri yeniden eğitmek için `egitim/quickdraw_300_kaggle.ipynb` dosyasını Kaggle'da GPU T4 x2 ve internet açıkken çalıştır. Karşılaştırmayı tekrarlamak için aynı ayarlarla `egitim/quickdraw_300_karsilastirma.ipynb` dosyasını çalıştır.
 
 ## Klasörler
 
 - `index.html`: site ve oyun
 - `model/`: sitenin kullandığı model, sınıf listesi ve çizimler
-- `egitim/`: eğitim defteri, ölçüm defteri ve ONNX modeli
+- `egitim/`: eğitim, ölçüm ve karşılaştırma defterleri, ONNX modeli
 - `gorseller/`: grafikler ve ekran görüntüleri
 
 ## Hazırlayanlar
