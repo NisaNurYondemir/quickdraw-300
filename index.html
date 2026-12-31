@@ -86,6 +86,7 @@ label.sabir{font-weight:600;font-size:15px;display:grid;gap:4px}select{font:600 
 .perde h2{font-size:clamp(28px,5vw,40px)}.perde p{margin:10px 0 18px;font-size:17px}
 .sonuc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}.sonuc figure{margin:0;background:var(--kagit);border-radius:14px;padding:8px;border:3px solid #fff}.sonuc .ok{border-color:#3fa34d}.sonuc canvas{aspect-ratio:4/3}.sonuc figcaption{font-size:14px;font-weight:600}
 @media(max-width:680px){.tahta{grid-template-columns:1fr}.konus{min-height:0}}
+.ayarlar{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}.ayarlar select{width:100%}
 .cift{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:680px){.cift{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div class="ic"><div class="ust-s"><div><p id="tur"></p><h1 id="istek"></h1></div><div class="el" id="sure" aria-label="Kalan saniye"></div></div>
@@ -297,10 +298,12 @@ try { $('sabir').value = localStorage.getItem('sabir') || 'normal'; } catch {} i
 $('modsec').onchange = () => { try { localStorage.setItem('modsec', $('modsec').value); } catch {} if (O && !O.bitti) { O.seri = 0; O.ust = null; O.son = 0; } };
 const kalemAc = () => { M.kalem = true; for (const o of $('modsec').options) o.disabled = false; let v; try { v = localStorage.getItem('modsec'); } catch {} $('modsec').value = ['cnn', 'kalem', 'iki'].includes(v) ? v : 'iki'; };
 $('sabir').onchange = () => { try { localStorage.setItem('sabir', $('sabir').value); } catch {} };
-const perde = (b, m, d, r = []) => { $('pb').textContent = b; $('pm').textContent = m; $('pr').classList.remove('cift'); $('pr').replaceChildren(...r); $('pd').replaceChildren(...d.map(([y, f, h]) => { const e = document.createElement('button'); e.textContent = y; if (h) e.className = 'hafif'; e.onclick = () => { $('perde').hidden = true; f(); }; return e; })); $('perde').hidden = false; $('pd').firstChild.focus(); };
+const ayarYeri = $('sabirk').parentNode;
+const perde = (b, m, d, r = []) => { ayarYeri.append($('sabirk'), $('modseck')); $('pb').textContent = b; $('pm').textContent = m; $('pr').classList.remove('cift'); $('pr').replaceChildren(...r); $('pd').replaceChildren(...d.map(([y, f, h]) => { const e = document.createElement('button'); e.textContent = y; if (h) e.className = 'hafif'; e.onclick = () => { $('perde').hidden = true; f(); }; return e; })); $('perde').hidden = false; $('pd').firstChild.focus(); };
 const anasayfa = () => { if (O) { cancelAnimationFrame(O.kare); O = null; } $('perde').hidden = true; $('oyun').hidden = true; $('ana').hidden = false; scrollTo(0, 0); };
 const yukleyeGit = () => { anasayfa(); (M.hazir && M.cizimler ? $('nasil') : $('yukle')).scrollIntoView({ behavior: hareketsiz ? 'auto' : 'smooth' }); };
 
+const ayarlar = () => { const a = document.createElement('div'); a.className = 'ayarlar'; a.append($('sabirk'), $('modseck')); return [a]; };
 const oyuncu = t => (t % 2) ^ ((t >> 1) % 2) ? 2 : 1;
 function basla(mod, ikili = false) {
   const kay = mod === 1 ? M.siniflar || Object.keys(ADLAR) : Object.keys(M.cizimler || ORNEK);
@@ -312,10 +315,10 @@ function basla(mod, ikili = false) {
 function turAc() {
   const k = O.kelimeler[O.tur];
   if (O.ikili) return perde(tr(k), `${(O.tur >> 1) + 1}. tur, sıra ${oyuncu(O.tur)}. oyuncuda. Bunu ${SURE[1]} saniyede çiz.`, [['Çizmeye başla', turBasla], ['Çık', anasayfa, 1]]);
-  if (O.mod === 1) perde(tr(k), `${O.tur + 1}. tur. Bunu ${SURE[1]} saniyede çiz.${M.hazir ? '' : ' Model henüz yüklü değil; çizebilirsin ama tahmin gelmez.'}`, [['Çizmeye başla', turBasla], ['Çık', anasayfa, 1]]);
+  if (O.mod === 1) perde(tr(k), `${O.tur + 1}. tur. Bunu ${SURE[1]} saniyede çiz.${M.hazir ? '' : ' Model henüz yüklü değil; çizebilirsin ama tahmin gelmez.'}`, [['Çizmeye başla', turBasla], ['Çık', anasayfa, 1]], []), $('pr').replaceChildren(...ayarlar());
   else turBasla();
 }
-function turBasla() {
+function turBasla() { ayarYeri.append($('sabirk'), $('modseck'));
   Object.assign(O, { k: O.kelimeler[O.tur], t0: performance.now(), v: [], bitti: false, ust: null, seri: 0, soylenen: null, son: 0, mesgul: false, ipucu: 0, kalem: false });
   $('tur').textContent = O.ikili ? `Tur ${(O.tur >> 1) + 1} / ${O.kelimeler.length / 2}, ${oyuncu(O.tur)}. oyuncu` : `Tur ${O.tur + 1} / ${O.kelimeler.length}`; $('olas').replaceChildren(); $('yanlis').replaceChildren(); $('cevap').value = ''; $('gec').disabled = false;
   if (O.mod === 1) { $('istek').textContent = 'Çiz: ' + tr(O.k); $('konus').textContent = M.hazir ? 'Seni izliyorum…' : 'Model yüklü değil. Şimdilik sadece çizebilirsin.'; $('not').textContent = ''; }
