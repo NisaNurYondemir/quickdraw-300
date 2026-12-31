@@ -36,7 +36,7 @@ nav button.logo{background:none;color:var(--ink);padding:0;font:800 24px Grandst
 </style>
 <section class="band"><div class="ic kahraman"><div>
 <h1>Sen çiz, o bilsin. Ya da tam tersi.</h1>
-<p>300 kelime, iki yapay zekâ modeli. Biri çizdiğini tahmin ediyor, diğeri sıfırdan çizip sana soruyor.</p>
+<p>300 kelime, üç yapay zekâ modeli. İkisi çizdiğini tahmin ediyor, üçüncüsü sıfırdan çizip sana soruyor.</p>
 <div class="modlar">
 <button class="mod" id="m1"><b>Sen çiz</b><span>Kelimeyi çiz, model süre bitmeden tahmin etsin</span></button>
 <button class="mod iki" id="m2"><b>Model çizsin</b><span>Çizimi izle, ne olduğunu yaz</span></button>
@@ -46,7 +46,7 @@ nav button.logo{background:none;color:var(--ink);padding:0;font:800 24px Grandst
 </div></section>
 <style>
 .nasil{background:var(--acik)}.nasil h2,.yukle h2{font-size:clamp(26px,4vw,34px);margin-bottom:20px}
-.iki-s{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px)}.iki-s h3{font-size:22px;margin-bottom:8px}.iki-s p{max-width:60ch}
+.iki-s{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,48px)}.iki-s h3{font-size:22px;margin-bottom:8px}.iki-s p{max-width:60ch}
 .sayi{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}.sayi b{display:block;font-size:clamp(32px,6vw,56px)}.dip{margin-top:14px;font-size:14px;color:var(--soluk)}@media(max-width:480px){.sayi{grid-template-columns:1fr}}
 .yukle{background:var(--yaprak)}.yukle .ic{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(20px,4vw,48px);align-items:start}
 #birak{padding:22px;border:3px dashed transparent}#birak.ust{border-color:var(--vurgu)}
@@ -55,12 +55,13 @@ nav button.logo{background:none;color:var(--ink);padding:0;font:800 24px Grandst
 footer{background:var(--koyu);color:#e6f7d8;font-size:15px}
 @media(max-width:680px){.iki-s,.yukle .ic{grid-template-columns:1fr}}
 </style>
-<section class="band nasil" id="nasil"><div class="ic"><h2>Arkada iki model çalışıyor</h2><div class="iki-s">
+<section class="band nasil" id="nasil"><div class="ic"><h2>Arkada üç model çalışıyor</h2><div class="iki-s">
 <div><h3>Tahmin eden: CNN</h3><p>Çizimi 32×32 piksele indirip 300 sınıf için olasılık üretir. Yeterince emin değilse susar; aynı tahminde art arda karar kılınca söyler.</p></div>
+<div><h3>Tahmin eden: Kalem LSTM</h3><p>Resme değil, kalemin sırayla geçtiği noktalara bakar. Oyunda ikisinin ortalaması kullanılır, istersen yalnızca birini seçebilirsin.</p></div>
 <div><h3>Çizen: LSTM</h3><p>Kalemin bir sonraki hareketini tek tek üretir. Çizimler veri setinden kopya değildir. Tahmin modeli üretilenler arasından en anlaşılır olanları seçer.</p></div>
 </div>
-<div class="sayi"><div><b class="el">300</b>sınıf, 3 milyon çizimle eğitildi</div><div><b class="el">%81,4</b>ilk tahminde doğru</div><div><b class="el">%94,0</b>doğru cevap ilk üç tahminde</div></div>
-<p class="dip">Doğruluk, eğitimde kullanılmayan 150.000 çizimde ölçüldü.</p></div></section>
+<div class="sayi"><div><b class="el">300</b>sınıf, 3 milyon çizimle eğitildi</div><div><b class="el">%86,0</b>ilk tahminde doğru</div><div><b class="el">%96,4</b>doğru cevap ilk üç tahminde</div></div>
+<p class="dip">Doğruluk, iki tahmin modeli birlikteyken, eğitimde kullanılmayan 150.000 test çiziminde ölçüldü.</p></div></section>
 <section class="band yukle" id="yukle" hidden><div class="ic"><div><h2>Modeli yükle</h2><p>Kaggle çıktısındaki üç dosyayı seç ya da buraya sürükle. Dosyalar yalnızca bu tarayıcıda kalır, hiçbir yere gönderilmez.</p></div>
 <div class="kagit" id="birak"><ul id="dosyalar"></ul><label class="dgm">Dosyaları seç<input type="file" id="sec" multiple accept=".onnx,.json"></label><p id="hata" role="alert" hidden></p></div></div></section>
 <footer class="band"><div class="ic">BMT448 Derin Öğrenmeye Giriş dönem projesi. Eğitim verisi: Google Quick, Draw! veri seti (CC BY 4.0).</div></footer>
@@ -94,7 +95,8 @@ label.sabir{font-weight:600;font-size:15px;display:grid;gap:4px}select{font:600 
 <div class="yan"><div class="konus el" id="konus" aria-live="polite"></div>
 <form id="form" autocomplete="off"><input id="cevap" aria-label="Tahminin" placeholder="Tahminini yaz"><button>Dene</button></form><div id="yanlis"></div>
 <div class="olas" id="olas"></div>
-<label class="sabir" id="sabirk">Modelin sabrı<select id="sabir"><option value="sabirli">Sabırlı: çok emin olunca söyler</option><option value="normal">Normal</option><option value="aceleci">Aceleci: hemen atlar</option></select></label></div></div></div>
+<label class="sabir" id="sabirk">Modelin sabrı<select id="sabir"><option value="sabirli">Sabırlı: çok emin olunca söyler</option><option value="normal">Normal</option><option value="aceleci">Aceleci: hemen atlar</option></select></label>
+<label class="sabir" id="modseck">Tahmin modeli<select id="modsec"><option value="cnn">CNN: resme bakar</option><option value="kalem" disabled>Kalem LSTM: çizilişi izler</option><option value="iki" disabled>İkisi birlikte</option></select></label></div></div></div>
 </main>
 <div class="perde" id="perde" hidden><div role="dialog" aria-modal="true" aria-labelledby="pb"><h2 id="pb"></h2><p id="pm"></p><div class="sonuc" id="pr"></div><div class="dugme" id="pd"></div></div></div>
 
@@ -166,7 +168,29 @@ const isciKodu = () => {
       t[n.c] = r; }
     return t[g.son].v;
   };
-  onmessage = ({ data: { id, buf, x } }) => { try { if (buf) { yukle(buf); postMessage({ id, r: calis(new Float32Array(1024)).length }); } else postMessage({ id, r: calis(x) }); } catch (e) { postMessage({ id, e: e.message }); } };
+  let L;
+  const kalemYukle = buf => {
+    const n = new DataView(buf).getUint32(0, true), bas = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), h = new Uint16Array(buf.slice(4 + n)), w = {}; let p = 0;
+    const T = new Float32Array(65536); for (let i = 0; i < 65536; i++) { const e = i >> 10 & 31, m = i & 1023; T[i] = (i >> 15 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + m / 1024) : m * 2 ** -24); }
+    for (const [ad, b] of bas) { const v = new Float32Array(b); for (let i = 0; i < b; i++) v[i] = T[h[p++]]; w[ad] = v; }
+    L = w;
+  };
+  const yon = (X, T, I, ek, ters) => {
+    const A = L['weight_ih' + ek], R = L['weight_hh' + ek], b1 = L['bias_ih' + ek], b2 = L['bias_hh' + ek], H = b1.length / 4, cik = new Float32Array(T * H), h = new Float32Array(H), c = new Float32Array(H), z = new Float32Array(4 * H);
+    for (let q = 0; q < T; q++) { const t = ters ? T - 1 - q : q, xo = t * I;
+      for (let r = 0; r < 4 * H; r++) { let a = b1[r] + b2[r]; const ao = r * I, ro = r * H; for (let i = 0; i < I; i++) a += A[ao + i] * X[xo + i];
+        let s0 = 0, s1 = 0, s2 = 0, s3 = 0; for (let i = 0; i < H; i += 4) { s0 += R[ro + i] * h[i]; s1 += R[ro + i + 1] * h[i + 1]; s2 += R[ro + i + 2] * h[i + 2]; s3 += R[ro + i + 3] * h[i + 3]; } z[r] = a + s0 + s1 + s2 + s3; }
+      for (let j = 0; j < H; j++) { const g1 = 1 / (1 + Math.exp(-z[j])), g2 = 1 / (1 + Math.exp(-z[H + j])), g3 = Math.tanh(z[2 * H + j]), g4 = 1 / (1 + Math.exp(-z[3 * H + j])); c[j] = g2 * c[j] + g1 * g3; h[j] = g4 * Math.tanh(c[j]); }
+      cik.set(h, t * H); }
+    return cik;
+  };
+  const kalemCalis = x => {
+    const T = x.length / 5; let X = x, I = 5;
+    for (let k = 0; k < 2; k++) { const a = yon(X, T, I, '_l' + k), b = yon(X, T, I, '_l' + k + '_reverse', true), H = a.length / T, y = new Float32Array(T * 2 * H); for (let t = 0; t < T; t++) { y.set(a.subarray(t * H, t * H + H), t * 2 * H); y.set(b.subarray(t * H, t * H + H), t * 2 * H + H); } X = y; I = 2 * H; }
+    const v = new Float32Array(2 * I).fill(-1e4, I); for (let i = 0; i < I; i++) { let s = 0; for (let t = 0; t < T; t++) { const z = X[t * I + i]; s += z; if (z > v[I + i]) v[I + i] = z; } v[i] = s / T; }
+    const W = L.agirlik, B = L.sapma; return Float32Array.from(B, (b, o) => { let s = b; for (let i = 0; i < v.length; i++) s += W[o * v.length + i] * v[i]; return s; });
+  };
+  onmessage = ({ data: { id, buf, x, kbuf, n } }) => { try { if (kbuf) { kalemYukle(kbuf); postMessage({ id, r: kalemCalis(new Float32Array(10)).length }); } else if (n) postMessage({ id, r: kalemCalis(n) }); else if (buf) { yukle(buf); postMessage({ id, r: calis(new Float32Array(1024)).length }); } else postMessage({ id, r: calis(x) }); } catch (e) { postMessage({ id, e: e.message }); } };
 };
 {
 const $ = i => document.getElementById(i), INK = '#16331d';
@@ -175,9 +199,9 @@ const esler = s => [s, ...(ADLAR[s] || '').split('/')].filter(Boolean).map(sade)
 const karistir = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const hareketsiz = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-const isci = new Worker(URL.createObjectURL(new Blob([`(${isciKodu})()`], { type: 'text/javascript' }))), bekleyen = new Map(); let no = 0;
-isci.onmessage = ({ data }) => { const b = bekleyen.get(data.id); bekleyen.delete(data.id); data.e ? b[1](Error(data.e)) : b[0](data.r); };
-const sor = m => new Promise((a, r) => { m.id = ++no; bekleyen.set(m.id, [a, r]); isci.postMessage(m); });
+const yeniIsci = () => new Worker(URL.createObjectURL(new Blob([`(${isciKodu})()`], { type: 'text/javascript' }))), isci = yeniIsci(), isci2 = yeniIsci(), bekleyen = new Map(); let no = 0;
+isci.onmessage = isci2.onmessage = ({ data }) => { const b = bekleyen.get(data.id); bekleyen.delete(data.id); data.e ? b[1](Error(data.e)) : b[0](data.r); };
+const sor = m => new Promise((a, r) => { m.id = ++no; bekleyen.set(m.id, [a, r]); (m.kbuf || m.n ? isci2 : isci).postMessage(m); });
 
 const kucuk = document.createElement('canvas'); kucuk.width = kucuk.height = 128; const kc = kucuk.getContext('2d', { willReadFrequently: true });
 function goruntu(vurus) {
@@ -190,9 +214,31 @@ function goruntu(vurus) {
   for (let y = 0; y < 128; y++) for (let z = 0; z < 128; z++) x[(y >> 2) * 32 + (z >> 2)] += p[(y * 128 + z) * 4] / 4080;
   return x;
 }
-async function tahmin(vurus) {
-  const s = await sor({ x: goruntu(vurus) }), m = Math.max(...s), e = Array.from(s, v => Math.exp(v - m)), t = e.reduce((a, b) => a + b);
-  return e.map((v, i) => [M.siniflar[i], v / t]).sort((a, b) => b[1] - a[1]);
+function sadele(P, eps) {
+  if (P.length < 3) return P; const tut = new Uint8Array(P.length), yig = [[0, P.length - 1]]; tut[0] = tut[P.length - 1] = 1;
+  while (yig.length) { const [a, b] = yig.pop(), [x, y] = P[a], dx = P[b][0] - x, dy = P[b][1] - y, u = Math.hypot(dx, dy); let en = 0, k = -1;
+    for (let i = a + 1; i < b; i++) { const ux = P[i][0] - x, uy = P[i][1] - y, m = u ? Math.abs(dx * uy - dy * ux) / u : Math.hypot(ux, uy); if (m > en) { en = m; k = i; } }
+    if (en > eps) { tut[k] = 1; yig.push([a, k], [k, b]); } }
+  return P.filter((_, i) => tut[i]);
+}
+function noktalar(vurus) {
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+  for (const [X, Y] of vurus) for (let i = 0; i < X.length; i++) { a = Math.min(a, X[i]); c = Math.max(c, X[i]); b = Math.min(b, Y[i]); d = Math.max(d, Y[i]); }
+  const o = 255 / Math.max(c - a, d - b, 200); let P = vurus.flatMap(([X, Y], v) => sadele(X.map((x, i) => [(x - a) * o, (Y[i] - b) * o]), 2).map(([x, y]) => [Math.round(x), Math.round(y), v]));
+  if (P.length > 96) { const n = P.length - 1; P = Array.from({ length: 96 }, (_, i) => P[Math.round(i * n / 95)]); }
+  return P.map(([x, y, v], i) => [x, y, i === P.length - 1 || P[i + 1][2] !== v ? 1 : 0]);
+}
+function kalemGirdi(P) {
+  const X = P.map(p => p[0]), Y = P.map(p => p[1]), a = Math.min(...X), c = Math.max(...X), b = Math.min(...Y), d = Math.max(...Y), y = Math.max(c - a, d - b, 1) / 2, r = new Float32Array(P.length * 5);
+  P.forEach((p, i) => { const u = (p[0] - (a + c) / 2) / y, w = (p[1] - (b + d) / 2) / y; r.set([u, w, i ? (u - r[i * 5 - 5]) * 4 : 0, i ? (w - r[i * 5 - 4]) * 4 : 0, p[2]], i * 5); });
+  return r;
+}
+const olasilik = s => { const m = Math.max(...s), e = Array.from(s, v => Math.exp(v - m)), t = e.reduce((a, b) => a + b); return e.map(v => v / t); };
+async function tahmin(vurus, secim = 'iki') {
+  const k = M.kalem && secim !== 'cnn' ? sor({ n: kalemGirdi(noktalar(vurus)) }).catch(() => { M.kalem = false; }) : null;
+  const c = secim === 'kalem' && k ? null : sor({ x: goruntu(vurus) }), s = await k; let p;
+  if (s) { const q = olasilik(s); p = c ? olasilik(await c).map((v, i) => (v + q[i]) / 2) : q; } else p = olasilik(await (c || sor({ x: goruntu(vurus) })));
+  return p.map((v, i) => [M.siniflar[i], v]).sort((a, b) => b[1] - a[1]);
 }
 
 function boyala(cv, vurus, kes = Infinity, sigdir = false, kalin = 4) {
@@ -248,6 +294,8 @@ for (const o of ['dragover', 'dragleave', 'drop']) $('birak').addEventListener(o
 const SABIR = { sabirli: [.7, 5, 5000], normal: [.5, 4, 3000], aceleci: [.3, 2, 1000] }, TUR = 6, SURE = { 1: 20, 2: 30 };
 let O = null;
 try { $('sabir').value = localStorage.getItem('sabir') || 'normal'; } catch {} if (!$('sabir').value) $('sabir').value = 'normal';
+$('modsec').onchange = () => { try { localStorage.setItem('modsec', $('modsec').value); } catch {} if (O && !O.bitti) { O.seri = 0; O.ust = null; O.son = 0; } };
+const kalemAc = () => { M.kalem = true; for (const o of $('modsec').options) o.disabled = false; let v; try { v = localStorage.getItem('modsec'); } catch {} $('modsec').value = ['cnn', 'kalem', 'iki'].includes(v) ? v : 'iki'; };
 $('sabir').onchange = () => { try { localStorage.setItem('sabir', $('sabir').value); } catch {} };
 const perde = (b, m, d, r = []) => { $('pb').textContent = b; $('pm').textContent = m; $('pr').classList.remove('cift'); $('pr').replaceChildren(...r); $('pd').replaceChildren(...d.map(([y, f, h]) => { const e = document.createElement('button'); e.textContent = y; if (h) e.className = 'hafif'; e.onclick = () => { $('perde').hidden = true; f(); }; return e; })); $('perde').hidden = false; $('pd').firstChild.focus(); };
 const anasayfa = () => { if (O) { cancelAnimationFrame(O.kare); O = null; } $('perde').hidden = true; $('oyun').hidden = true; $('ana').hidden = false; scrollTo(0, 0); };
@@ -258,8 +306,8 @@ function basla(mod, ikili = false) {
   const kay = mod === 1 ? M.siniflar || Object.keys(ADLAR) : Object.keys(M.cizimler || ORNEK);
   O = { mod, ikili, tur: 0, kelimeler: ikili ? karistir(kay).slice(0, 5).flatMap(k => [k, k]) : karistir(kay).slice(0, TUR), sonuc: [] };
   $('ana').hidden = true; $('oyun').hidden = false; scrollTo(0, 0);
-  const iki = mod === 2; for (const i of ['geri', 'temiz', 'sabirk', 'olas']) $(i).hidden = iki; for (const i of ['form', 'yanlis', 'baska']) $(i).hidden = !iki;
-  if (ikili) $('sabirk').hidden = true; $('tuval').classList.toggle('izle', iki); turAc();
+  const iki = mod === 2; for (const i of ['geri', 'temiz', 'sabirk', 'modseck', 'olas']) $(i).hidden = iki; for (const i of ['form', 'yanlis', 'baska']) $(i).hidden = !iki;
+  if (ikili) $('sabirk').hidden = $('modseck').hidden = true; $('tuval').classList.toggle('izle', iki); turAc();
 }
 function turAc() {
   const k = O.kelimeler[O.tur];
@@ -285,8 +333,8 @@ function dongu() {
 }
 async function bak(g) {
   const o = O, t = o.tur; o.mesgul = true; o.son = performance.now(); let r;
-  try { r = await tahmin(o.v); } catch { o.mesgul = false; return; } o.mesgul = false;
-  if (O !== o || o.tur !== t || o.bitti || !o.v.length) return;
+  const sec = o.ikili ? 'iki' : $('modsec').value; try { r = await tahmin(o.v, sec); } catch { o.mesgul = false; return; } o.mesgul = false;
+  if (O !== o || o.tur !== t || o.bitti || !o.v.length || (!o.ikili && sec !== $('modsec').value)) return;
   o.ilk3 = r.slice(0, 3);
   $('olas').replaceChildren(...o.ilk3.map(([s, p]) => { const d = document.createElement('div'), i = document.createElement('i'), a = document.createElement('span'), b = document.createElement('span'); i.style.width = p * 100 + '%'; a.textContent = tr(s); b.textContent = '%' + Math.round(p * 100); d.append(i, a, b); return d; }));
   const [s, p] = r[0], [esik, seri, bekle] = O.ikili ? [.5, 4, 0] : SABIR[$('sabir').value]; o.seri = p >= esik ? (o.ust === s ? o.seri + 1 : 1) : 0; o.ust = s;
@@ -351,7 +399,8 @@ const HAZIR = (async () => {
     if (self.GOMULU) { ham[k] = Uint8Array.from(atob(GOMULU[k]), c => c.charCodeAt(0)).buffer; return; }
     const r = await fetch('model/' + k.replace('.onnx', '.json')); if (r.ok && !(r.headers.get('content-type') || '').includes('html')) ham[k] = k.endsWith('.onnx') ? Uint8Array.from(atob((await r.json()).b64), c => c.charCodeAt(0)).buffer : await r.arrayBuffer(); } catch {} }));
   if (Object.keys(ham).length < 3) await cagir();
-  await kur(); $('yukle').hidden = M.hazir && !!M.cizimler; })();
-window.__test = { goruntu, tahmin, M, durum: () => O };
+  await kur(); $('yukle').hidden = M.hazir && !!M.cizimler;
+  if (M.hazir) (async () => { try { const b = self.GOMULU ? GOMULU['kalem_lstm.json'] : (await (await fetch('model/kalem_lstm.json')).json()).b64; if (b && await sor({ kbuf: Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer }) === M.siniflar.length) kalemAc(); } catch {} })(); })();
+window.__test = { goruntu, tahmin, noktalar, kalemGirdi, sor, M, durum: () => O };
 }
 </script></body></html>
